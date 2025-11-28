@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQA GCSE Biology Unit 1 Checklist</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom Scrollbar for horizontal scrolling */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white p-6 shadow-lg sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold flex items-center gap-3">
+                        <i data-lucide="book-open" class="w-8 h-8"></i>
+                        AQA GCSE Biology: Unit 1
+                    </h1>
+                    <p class="text-indigo-100 mt-1 opacity-90">Cell Biology Revision Checklist</p>
+                </div>
+                
+                <div class="flex items-center gap-4 bg-indigo-800/50 p-2 rounded-lg backdrop-blur-sm">
+                   <label class="flex items-center gap-2 cursor-pointer select-none text-sm">
+                    <div class="relative">
+                      <input type="checkbox" id="tripleToggle" class="sr-only" checked>
+                      <div id="toggleBg" class="w-10 h-6 bg-indigo-400 rounded-full transition-colors"></div>
+                      <div id="toggleDot" class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform translate-x-4"></div>
+                    </div>
+                    <span>Triple Science</span>
+                  </label>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-6">
+                <div class="flex justify-between text-sm font-medium mb-2 text-indigo-100">
+                    <span>Mastery Progress</span>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="w-full bg-indigo-900/50 h-4 rounded-full overflow-hidden flex">
+                    <div id="barGreen" style="width: 0%" class="bg-emerald-400 h-full transition-all duration-500"></div>
+                    <div id="barAmber" style="width: 0%" class="bg-amber-400 h-full transition-all duration-500"></div>
+                    <div id="barRed" style="width: 0%" class="bg-rose-400 h-full transition-all duration-500"></div>
+                </div>
+                <div class="flex gap-4 mt-2 text-xs text-indigo-200 justify-center sm:justify-start">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Fully (<span id="countGreen">0</span>)</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Okay (<span id="countAmber">0</span>)</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> Poorly (<span id="countRed">0</span>)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4">
+        
+        <!-- Category Filter -->
+        <div id="categoryContainer" class="flex overflow-x-auto gap-2 py-4 mb-4 no-scrollbar">
+            <!-- Buttons injected by JS -->
+        </div>
+
+        <!-- List Content -->
+        <div id="listContainer" class="space-y-6">
+            <!-- Topics injected by JS -->
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 flex flex-col items-center justify-center gap-4 text-slate-400">
+            <button id="resetBtn" class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-slate-100 hover:text-rose-500 transition-colors text-sm">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Progress
+            </button>
+            <p class="text-xs text-center max-w-md">
+                Progress is automatically saved to this browser.
+            </p>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- Data ---
+        const TOPICS = [
+            // 4.1.1 Cell Structure
+            { id: '1.1', category: 'Cell Structure', topic: 'Eukaryotes and Prokaryotes', detail: 'Difference between plant/animal cells and bacterial cells (genetic material, plasmids).', isTriple: false },
+            { id: '1.2', category: 'Cell Structure', topic: 'Animal and Plant Cells', detail: 'Functions of nucleus, cytoplasm, membrane, mitochondria, ribosomes, chloroplasts, vacuole, cell wall.', isTriple: false },
+            { id: '1.3', category: 'Cell Structure', topic: 'Cell Specialisation', detail: 'Adaptations of sperm, nerve, muscle cells (animals) and root hair, xylem, phloem cells (plants).', isTriple: false },
+            { id: '1.4', category: 'Cell Structure', topic: 'Cell Differentiation', detail: 'When differentiation occurs in animals vs plants; repair and replacement; specialized cells.', isTriple: false },
+            { id: '1.5', category: 'Cell Structure', topic: 'Microscopy', detail: 'Light vs Electron microscopes (resolution/magnification). Formula: Magnification = Image size / Real size.', isTriple: false },
+            { id: '1.6', category: 'Cell Structure', topic: 'Culturing Microorganisms', detail: 'Binary fission, calculating division numbers, aseptic techniques, preparing agar plates.', isTriple: true },
+            
+            // 4.1.2 Cell Division
+            { id: '2.1', category: 'Cell Division', topic: 'Chromosomes', detail: 'DNA, genes, pairs of chromosomes in body cells.', isTriple: false },
+            { id: '2.2', category: 'Cell Division', topic: 'Mitosis & The Cell Cycle', detail: 'Stages of the cell cycle (growth, mitosis, division). Importance for growth and repair.', isTriple: false },
+            { id: '2.3', category: 'Cell Division', topic: 'Stem Cells', detail: 'Embryonic vs adult stem cells, meristems in plants. Therapeutic cloning. Ethical/religious objections.', isTriple: false },
+
+            // 4.1.3 Transport in Cells
+            { id: '3.1', category: 'Transport in Cells', topic: 'Diffusion', detail: 'Movement of particles from high to low conc. Factors affecting rate (temp, surface area, conc gradient).', isTriple: false },
+            { id: '3.2', category: 'Transport in Cells', topic: 'Osmosis', detail: 'Diffusion of water through a partially permeable membrane. Hypotonic, isotonic, hypertonic solutions.', isTriple: false },
+            { id: '3.3', category: 'Transport in Cells', topic: 'Active Transport', detail: 'Movement from dilute to concentrated solution against gradient (requires energy). Examples: Root hairs, gut.', isTriple: false },
+        ];
+
+        // --- State ---
+        let state = {
+            ratings: {}, // { '1.1': 'green', '1.2': 'red' }
+            showTriple: true,
+            activeCategory: 'All'
+        };
+
+        // --- Initialization ---
+        function init() {
+            // Load from LocalStorage
+            const saved = localStorage.getItem('aqa-bio-u1-progress');
+            if (saved) {
+                try { state.ratings = JSON.parse(saved); } catch (e) { console.error(e); }
+            }
+
+            renderCategories();
+            renderList();
+            updateStats();
+            
+            // Setup Listeners
+            document.getElementById('tripleToggle').addEventListener('change', (e) => {
+                state.showTriple = e.target.checked;
+                updateToggleUI();
+                renderCategories(); // Re-render in case categories disappear
+                renderList();
+                updateStats();
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                if(confirm("Reset all progress?")) {
+                    state.ratings = {};
+                    save();
+                    renderList();
+                    updateStats();
+                }
+            });
+            
+            // Initial UI Sync
+            updateToggleUI();
+            lucide.createIcons();
+        }
+
+        function save() {
+            localStorage.setItem('aqa-bio-u1-progress', JSON.stringify(state.ratings));
+        }
+
+        // --- UI Rendering ---
+
+        function updateToggleUI() {
+            const bg = document.getElementById('toggleBg');
+            const dot = document.getElementById('toggleDot');
+            if (state.showTriple) {
+                bg.classList.replace('bg-slate-400', 'bg-indigo-400');
+                dot.classList.replace('translate-x-0', 'translate-x-4');
+            } else {
+                bg.classList.replace('bg-indigo-400', 'bg-slate-400');
+                dot.classList.replace('translate-x-4', 'translate-x-0');
+            }
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoryContainer');
+            container.innerHTML = '';
+
+            // Get unique categories based on current filter
+            const filteredItems = TOPICS.filter(item => state.showTriple || !item.isTriple);
+            const categories = ['All', ...new Set(filteredItems.map(i => i.category))];
+
+            categories.forEach(cat => {
+                const btn = document.createElement('button');
+                const isActive = state.activeCategory === cat;
+                btn.className = `px-4 py-2 rounded-full whitespace-nowrap text-sm font-medium transition-colors ${
+                    isActive 
+                    ? 'bg-indigo-600 text-white shadow-md' 
+                    : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+                }`;
+                btn.textContent = cat;
+                btn.onclick = () => {
+                    state.activeCategory = cat;
+                    renderCategories();
+                    renderList();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderList() {
+            const container = document.getElementById('listContainer');
+            container.innerHTML = '';
+
+            const filteredItems = TOPICS.filter(item => state.showTriple || !item.isTriple);
+            
+            // Get categories to display
+            const categoriesDisplay = state.activeCategory === 'All' 
+                ? [...new Set(filteredItems.map(i => i.category))]
+                : [state.activeCategory];
+
+            categoriesDisplay.forEach(cat => {
+                const itemsInCat = filteredItems.filter(i => i.category === cat);
+                if (itemsInCat.length === 0) return;
+
+                // Category Section
+                const section = document.createElement('div');
+                section.className = 'bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden';
+                
+                const header = `
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h2 class="text-xl font-bold text-slate-700">${cat}</h2>
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider bg-slate-200 px-2 py-1 rounded">
+                            ${itemsInCat.length} Topics
+                        </span>
+                    </div>
+                `;
+                
+                let listHtml = '<div class="divide-y divide-slate-100">';
+                itemsInCat.forEach(item => {
+                    const currentRating = state.ratings[item.id];
+                    listHtml += `
+                        <div class="p-4 sm:p-6 hover:bg-slate-50 transition-colors">
+                            <div class="flex flex-col md:flex-row gap-4 justify-between">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <h3 class="font-semibold text-lg text-slate-800">${item.topic}</h3>
+                                        ${item.isTriple ? '<span class="text-[10px] font-extrabold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200">TRIPLE ONLY</span>' : ''}
+                                    </div>
+                                    <p class="text-slate-500 text-sm leading-relaxed">${item.detail}</p>
+                                </div>
+                                <div class="flex sm:flex-col gap-2 shrink-0 md:items-end justify-start pt-2 md:pt-0">
+                                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1 hidden md:block">Confidence</span>
+                                    <div class="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                                        ${renderRatingBtn(item.id, 'red', 'alert-circle', 'Poorly', currentRating)}
+                                        ${renderRatingBtn(item.id, 'amber', 'help-circle', 'Okay', currentRating)}
+                                        ${renderRatingBtn(item.id, 'green', 'check-circle', 'Fully', currentRating)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                listHtml += '</div>';
+
+                section.innerHTML = header + listHtml;
+                container.appendChild(section);
+            });
+
+            // Re-initialize icons for new DOM elements
+            lucide.createIcons();
+        }
+
+        function renderRatingBtn(id, type, iconName, label, current) {
+            const styles = {
+                red: { active: 'bg-rose-500 text-white shadow-md ring-2 ring-rose-200', inactive: 'text-slate-400 hover:text-rose-500 hover:bg-rose-50' },
+                amber: { active: 'bg-amber-400 text-white shadow-md ring-2 ring-amber-200', inactive: 'text-slate-400 hover:text-amber-500 hover:bg-amber-50' },
+                green: { active: 'bg-emerald-500 text-white shadow-md ring-2 ring-emerald-200', inactive: 'text-slate-400 hover:text-emerald-500 hover:bg-emerald-50' }
+            };
+
+            const isActive = current === type;
+            const styleClass = isActive ? styles[type].active : styles[type].inactive;
+
+            // Note: onclick is set here as a string for simplicity in innerHTML string construction
+            return `
+                <button onclick="setRating('${id}', '${type}')" 
+                    class="flex flex-col items-center justify-center w-16 h-12 rounded-md transition-all duration-200 ${styleClass}" 
+                    title="${label}">
+                    <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                    <span class="text-[10px] font-bold mt-0.5">${label}</span>
+                </button>
+            `;
+        }
+
+        // Global function for onclick handlers
+        window.setRating = (id, rating) => {
+            state.ratings[id] = rating;
+            save();
+            renderList(); // Re-render to update UI state
+            updateStats();
+        };
+
+        function updateStats() {
+            const filteredItems = TOPICS.filter(item => state.showTriple || !item.isTriple);
+            const total = filteredItems.length;
+            
+            let counts = { green: 0, amber: 0, red: 0 };
+            
+            filteredItems.forEach(item => {
+                const r = state.ratings[item.id];
+                if(r) counts[r]++;
+            });
+
+            // Calculate widths
+            const pGreen = (counts.green / total) * 100;
+            const pAmber = (counts.amber / total) * 100;
+            const pRed = (counts.red / total) * 100;
+
+            document.getElementById('barGreen').style.width = `${pGreen}%`;
+            document.getElementById('barAmber').style.width = `${pAmber}%`;
+            document.getElementById('barRed').style.width = `${pRed}%`;
+
+            // Text Updates
+            document.getElementById('countGreen').textContent = counts.green;
+            document.getElementById('countAmber').textContent = counts.amber;
+            document.getElementById('countRed').textContent = counts.red;
+
+            // Mastery Score (Weighted: Green=1, Amber=0.5)
+            const score = Math.round(((counts.green + (counts.amber * 0.5)) / total) * 100) || 0;
+            document.getElementById('progressText').textContent = `${score}%`;
+        }
+
+        // Start
+        init();
+
+    </script>
+</body>
+</html>
